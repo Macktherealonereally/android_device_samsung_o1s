@@ -13,6 +13,11 @@ $(call inherit-product, device/samsung/o1s/device.mk)
 # Inherit from common lineage configuration
 $(call inherit-product, vendor/lineage/config/common_full_phone.mk)
 
+# Variant for the updater (ro.updater.variant, set below): each variant is only
+# offered its own builds. ng = no Google apps; changed to mtg / amtg where those
+# sets are actually included.
+O1S_UPDATER_VARIANT := ng
+
 # Google apps (MindTheGapps), only when vendor/gapps is synced and not
 # opted out with WITHOUT_GAPPS=true. TARGET_IS_GROUPER selects the minimal
 # set (GmsCore, GSF, Play Store, sync adapters); it must be set before the
@@ -21,6 +26,7 @@ $(call inherit-product, vendor/lineage/config/common_full_phone.mk)
 ifneq ($(WITHOUT_GAPPS),true)
 ifneq ($(wildcard vendor/gapps/arm64/arm64-vendor.mk),)
 TARGET_IS_GROUPER := true
+O1S_UPDATER_VARIANT := mtg
 $(call inherit-product, vendor/gapps/arm64/arm64-vendor.mk)
 # Privileged permissions that Play-updated GmsCore needs but MindTheGapps'
 # allowlist lacks (see configs/permissions/privapp-permissions-gms-extra.xml).
@@ -48,6 +54,7 @@ ifeq ($(wildcard vendor/amtg/amtg.mk),)
 $(error WITH_AMTG=true needs vendor/amtg)
 endif
 $(call inherit-product, vendor/amtg/amtg.mk)
+O1S_UPDATER_VARIANT := amtg
 endif
 endif
 endif
@@ -70,3 +77,7 @@ PRODUCT_BUILD_PROP_OVERRIDES += \
 # Define PDA property for camera
 PRODUCT_SYSTEM_PROPERTIES += \
     ro.build.PDA=G991BXXSJHZA6
+
+# Updater: which variant this build is (see above)
+PRODUCT_SYSTEM_PROPERTIES += \
+    ro.updater.variant=$(O1S_UPDATER_VARIANT)
